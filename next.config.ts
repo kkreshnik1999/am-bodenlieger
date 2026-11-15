@@ -9,10 +9,8 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
-  {
-    key: "Strict-Transport-Security",
-    value: "max-age=63072000; includeSubDomains; preload",
-  },
+  // HSTS / upgrade-insecure-requests belong on Nginx after SSL is live.
+  // Sending them from Next breaks CSS/JS when the site is still opened over HTTP.
   {
     key: "Content-Security-Policy",
     value: [
@@ -26,7 +24,6 @@ const securityHeaders = [
       "base-uri 'self'",
       "form-action 'self'",
       "frame-ancestors 'none'",
-      "upgrade-insecure-requests",
     ].join("; "),
   },
 ];
