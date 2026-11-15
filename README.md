@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AM-Bodenleger
 
-## Getting Started
+Premium German website for **AM-Bodenleger** — Bodenverlegung & Renovierung.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router) + TypeScript
+- Tailwind CSS v4
+- Framer Motion
+- Lucide React
+- React Hook Form + Zod
+- Resend (contact email)
+
+## Requirements
+
+- Node.js **20.9+** (22 LTS recommended)
+- npm
+
+## Getting started
 
 ```bash
+cp .env.example .env
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run start` | Production server (`0.0.0.0:3000`) |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript (`tsc --noEmit`) |
 
-## Learn More
+## Environment
 
-To learn more about Next.js, take a look at the following resources:
+See `.env.example`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `NEXT_PUBLIC_SITE_URL` — canonical public URL
+- `RESEND_API_KEY`, `CONTACT_EMAIL`, `FROM_EMAIL` — server-only mail delivery
+- `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` — optional Search Console
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Never commit real secrets. `.env*` is gitignored; `.env.example` is kept.
 
-## Deploy on Vercel
+## Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/
+  app/                  # Routes, layout, API, SEO files
+  components/
+    layout/             # Header, Footer, SiteShell
+    sections/           # Page sections
+    ui/                 # Reusable UI primitives
+    seo/                # JSON-LD helpers
+  data/                 # Business/content configuration
+  lib/                  # Utils, motion, validation, SEO, email, rate limit
+  types/                # Shared TypeScript types
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Configuration notes
+
+- Brand tokens: `src/app/globals.css`
+- Site copy + contact placeholders: `src/data/site.ts`
+- Contact API: `POST /api/contact` (Zod validation, honeypot, rate limit, Resend)
+- Production deploy (Ubuntu 22.04 + aaPanel + PM2 + Nginx): see [DEPLOYMENT.md](./DEPLOYMENT.md)
+
+## Production checklist (business)
+
+Before launch, replace placeholders with real data:
+
+- Address, phone, email, hours, service area in `src/data/site.ts`
+- Complete Impressum and Datenschutz texts
+- Configure Resend + verified sender domain
+- Set `NEXT_PUBLIC_SITE_URL` to the live domain

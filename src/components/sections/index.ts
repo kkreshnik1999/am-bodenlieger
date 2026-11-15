@@ -1,0 +1,9 @@
+export { Hero } from "./Hero";
+export { Introduction } from "./Introduction";
+export { ServicesPreview } from "./ServicesPreview";
+export { Benefits } from "./Benefits";
+export { ProjectsPreview } from "./ProjectsPreview";
+export { Process } from "./Process";
+export { CtaSection } from "./CtaSection";
+export { ServiceDetail } from "./ServiceDetail";
+export { ProjectGallery } from "./ProjectGallery";
