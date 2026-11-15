@@ -30,24 +30,49 @@ sudo apt-get install -y nodejs
 sudo npm install -g pm2
 ```
 
-## GitHub Actions deploy
+## GitHub Actions deploy (Katror-style)
 
-Workflow: `.github/workflows/deploy.yml`
+Workflow: `.github/workflows/deploy.yml`  
+Server script: `scripts/deploy-vps.sh`
 
-On every push to `master`/`main` (or manual **Run workflow**), the app is rsynced to
-`/var/www/am-bodenleger`, built with `npm ci && npm run build`, then reloaded via PM2.
+On push to `master`/`main` (or manual **Run workflow**), GitHub SSHs into the VPS and runs:
 
-Add these repository secrets (Settings → Secrets and variables → Actions):
+```bash
+cd /var/www/am-bodenleger
+git fetch origin <branch>
+git reset --hard origin/<branch>
+bash scripts/deploy-vps.sh
+```
+
+`deploy-vps.sh` runs `npm ci`, `npm run build`, then PM2 reload via `ecosystem.config.cjs`.
+
+### One-time server setup
+
+```bash
+sudo mkdir -p /var/www/am-bodenleger
+sudo chown -R $USER:$USER /var/www/am-bodenleger
+cd /var/www
+git clone git@github.com:kkreshnik1999/am-bodenlieger.git am-bodenleger
+# or HTTPS with a deploy key / credential helper
+
+cd /var/www/am-bodenleger
+cp .env.example .env
+nano .env   # fill production values
+
+# Ensure the server can `git fetch` (deploy key with read access recommended)
+ssh -T git@github.com
+```
+
+Nginx should proxy to `127.0.0.1:3000`.
+
+### GitHub secrets
 
 | Secret | Example |
 | --- | --- |
-| `VPS_HOST` | `203.0.113.10` |
+| `VPS_HOST` | Server IP (not Cloudflare-proxied domain) |
 | `VPS_USER` | `root` or deploy user |
-| `VPS_PORT` | `22` |
-| `VPS_SSH_KEY` | Full private key (`-----BEGIN … PRIVATE KEY-----`) |
-
-Create `/var/www/am-bodenleger/.env` once on the server (not uploaded by CI).
-Nginx should proxy to `127.0.0.1:3000`.
+| `VPS_PORT` | `22` (or aaPanel SSH port) |
+| `VPS_SSH_KEY` | Full private key for VPS login |
 
 ## Required environment variables
 

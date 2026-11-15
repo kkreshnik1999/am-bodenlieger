@@ -7,123 +7,35 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     name: Deploy to VPS
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script_stop: true
+          script: |
+            set -euo pipefail
 
-      - name: Configure SSH
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_PORT: ${{ secrets.VPS_PORT }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-        run: |
-          set -euo pipefail
-
-          if [ -z "${VPS_HOST:-}" ] || [ -z "${VPS_PORT:-}" ] || [ -z "${VPS_USER:-}" ] || [ -z "${VPS_SSH_KEY:-}" ]; then
-            echo "Missing one or more secrets: VPS_HOST, VPS_PORT, VPS_USER, VPS_SSH_KEY"
-            exit 1
-          fi
-
-          echo "Connecting to ${VPS_USER}@${VPS_HOST} port ${VPS_PORT}"
-
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-
-          # Support keys pasted with real newlines or literal \n
-          KEY_FILE=~/.ssh/id_ed25519
-          if printf '%s' "$VPS_SSH_KEY" | grep -q '\\n'; then
-            printf '%b\n' "$VPS_SSH_KEY" > "$KEY_FILE"
-          else
-            printf '%s\n' "$VPS_SSH_KEY" > "$KEY_FILE"
-          fi
-          # Strip Windows CR if present
-          sed -i 's/\r$//' "$KEY_FILE"
-          chmod 600 "$KEY_FILE"
-
-          if ! grep -q "BEGIN .*PRIVATE KEY" "$KEY_FILE"; then
-            echo "VPS_SSH_KEY does not look like a private key (missing BEGIN PRIVATE KEY header)."
-            exit 1
-          fi
-
-          echo "Checking TCP connectivity to ${VPS_HOST}:${VPS_PORT}..."
-          if ! timeout 10 bash -c "cat < /dev/null > /dev/tcp/${VPS_HOST}/${VPS_PORT}"; then
-            echo "Cannot open TCP connection to ${VPS_HOST}:${VPS_PORT}."
-            echo "Use the server origin IP (not a Cloudflare-proxied domain), confirm the SSH port, and allow GitHub Actions in the firewall."
-            exit 1
-          fi
-          echo "TCP port is open."
-
-          touch ~/.ssh/known_hosts
-          chmod 644 ~/.ssh/known_hosts
-
-          if ssh-keyscan -T 10 -p "$VPS_PORT" "$VPS_HOST" >> ~/.ssh/known_hosts 2>/tmp/keyscan.err; then
-            echo "Host key saved via ssh-keyscan."
-          else
-            echo "ssh-keyscan failed (common with some firewalls). Falling back to accept-new."
-            cat /tmp/keyscan.err || true
-          fi
-
-          cat > ~/.ssh/config << EOF
-          Host deploy-target
-          HostName ${VPS_HOST}
-          User ${VPS_USER}
-          Port ${VPS_PORT}
-          IdentityFile ~/.ssh/id_ed25519
-          IdentitiesOnly yes
-          StrictHostKeyChecking accept-new
-          ConnectTimeout 20
-          ServerAliveInterval 15
-          ServerAliveCountMax 3
-          EOF
-          # Remove leading spaces introduced by YAML indentation
-          sed -i 's/^[[:space:]]\+//' ~/.ssh/config
-          chmod 600 ~/.ssh/config
-
-          echo "Testing SSH login..."
-          ssh deploy-target "echo SSH_OK && uname -a"
-
-      - name: Prepare server directory
-        run: |
-          ssh deploy-target "mkdir -p /var/www/am-bodenleger"
-
-      - name: Upload project
-        run: |
-          rsync -az --delete \
-            --exclude='.git' \
-            --exclude='node_modules' \
-            --exclude='.next' \
-            --exclude='.env' \
-            --exclude='.env.local' \
-            --exclude='.env.production' \
-            -e "ssh" \
-            ./ deploy-target:/var/www/am-bodenleger/
-
-      - name: Install dependencies and build
-        run: |
-          ssh deploy-target << 'ENDSSH'
-            set -e
+            echo "Starting AM-Bodenleger deployment..."
 
             cd /var/www/am-bodenleger
 
-            if [ ! -f .env ] && [ ! -f .env.production ]; then
-              echo "Missing .env on server. Create /var/www/am-bodenleger/.env before deploy."
-              exit 1
-            fi
+            git fetch origin ${{ github.ref_name }}
+            git reset --hard origin/${{ github.ref_name }}
 
-            npm ci
-            npm run build
+            chmod +x scripts/deploy-vps.sh
+            bash scripts/deploy-vps.sh
 
-            if pm2 describe am-bodenleger > /dev/null 2>&1; then
-              pm2 reload ecosystem.config.cjs --update-env
-            else
-              pm2 start ecosystem.config.cjs
-            fi
-
-            pm2 save
-          ENDSSH
+            echo "AM-Bodenleger deployment completed successfully."
