@@ -30,6 +30,25 @@ sudo apt-get install -y nodejs
 sudo npm install -g pm2
 ```
 
+## GitHub Actions deploy
+
+Workflow: `.github/workflows/deploy.yml`
+
+On every push to `master`/`main` (or manual **Run workflow**), the app is rsynced to
+`/var/www/am-bodenleger`, built with `npm ci && npm run build`, then reloaded via PM2.
+
+Add these repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Example |
+| --- | --- |
+| `VPS_HOST` | `203.0.113.10` |
+| `VPS_USER` | `root` or deploy user |
+| `VPS_PORT` | `22` |
+| `VPS_SSH_KEY` | Full private key (`-----BEGIN … PRIVATE KEY-----`) |
+
+Create `/var/www/am-bodenleger/.env` once on the server (not uploaded by CI).
+Nginx should proxy to `127.0.0.1:3000`.
+
 ## Required environment variables
 
 Copy `.env.example` to `.env.production` (or `.env`) on the server and fill in:
