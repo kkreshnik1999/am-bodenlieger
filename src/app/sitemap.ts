@@ -7,12 +7,14 @@ const routes: {
   priority: number;
 }[] = [
   { path: "", changeFrequency: "weekly", priority: 1 },
-  { path: "/leistungen", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/services", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/about", changeFrequency: "monthly", priority: 0.8 },
   { path: "/projekte", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/ueber-uns", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/kontakt", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/contact", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/booking", changeFrequency: "monthly", priority: 0.85 },
+  { path: "/service-area", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/privacy-policy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/impressum", changeFrequency: "yearly", priority: 0.3 },
-  { path: "/datenschutz", changeFrequency: "yearly", priority: 0.3 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -20,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return routes.map((route) => ({
     url: `${base}${route.path || "/"}`,
-    lastModified: new Date("2026-11-15"),
+    lastModified: new Date(),
     changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));

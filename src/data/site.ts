@@ -1,32 +1,32 @@
 import type { SiteConfig } from "@/types";
 import { footerNavigation, legalLinks, mainNavigation } from "./navigation";
+import { media } from "./media";
 
-/**
- * Central site + local SEO configuration.
- * Leave empty strings / empty arrays until real business data is supplied.
- * WhatsApp expects digits only (country code + number), e.g. 491701234567.
- */
+export const siteSocial = {
+  tiktok: "https://www.tiktok.com/@almedinmurseli1",
+} as const;
+
 export const siteConfig: SiteConfig = {
-  name: "AM-Bodenleger",
-  shortName: "AM. BODENLEGER",
-  legalName: "AM-Bodenleger",
-  tagline: "Der richtige Boden. Der perfekte Eindruck.",
+  name: "AM Bodenleger",
+  shortName: "AM Bodenleger",
+  legalName: "AM Bodenleger",
+  tagline: "Böden & Fliesen, die Räume verändern.",
   description:
-    "AM-Bodenleger – professionelle Bodenverlegung und Bodenrenovierung. Parkett, Laminat und Vinylboden mit präzisem Handwerk und klarer Beratung.",
+    "Professionelle Boden- und Fliesenarbeiten in Düsseldorf und Umgebung – mit sauberer Ausführung, klarer Kommunikation und einem Blick für Details.",
   locale: "de_DE",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.am-bodenleger.de",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://am-bodenleger.com",
   contact: {
-    address: "",
-    street: "",
-    postalCode: "",
-    city: "",
-    phone: "",
-    email: "",
+    address: "Lilli-Marx-Straße 10, 40597 Düsseldorf",
+    street: "Lilli-Marx-Straße 10",
+    postalCode: "40597",
+    city: "Düsseldorf",
+    phone: "0176 61877792",
+    email: "am-bodenleger@hotmail.com",
     hours: "",
     whatsapp: "",
   },
   local: {
-    serviceArea: "",
+    serviceArea: "Düsseldorf und Umgebung",
     country: "DE",
     latitude: "",
     longitude: "",
@@ -41,18 +41,16 @@ export const siteConfig: SiteConfig = {
     vatId: "",
   },
   keywords: [
-    "Bodenleger",
-    "Bodenverlegung",
+    "Bodenleger Düsseldorf",
+    "Fliesenarbeiten Düsseldorf",
     "Parkett verlegen",
-    "Laminat verlegen",
-    "Vinylboden verlegen",
-    "Bodenrenovierung",
-    "Professionelle Bodenverlegung",
-    "AM-Bodenleger",
+    "Vinylboden",
+    "Badsanierung",
+    "AM Bodenleger",
   ],
   ogImage: {
-    src: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80",
-    alt: "Warmes Wohnzimmer mit hochwertigem Holzboden – AM-Bodenleger",
+    src: media.interior.remote,
+    alt: media.interior.alt,
     width: 1200,
     height: 630,
   },

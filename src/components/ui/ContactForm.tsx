@@ -15,17 +15,20 @@ import {
   contactTimelineValues,
   type ContactFormValues,
 } from "@/lib/validations";
-import { cn } from "@/lib/utils";
-import { Button } from "./Button";
 
 type FormStatus =
   | { type: "idle" }
   | { type: "success"; message: string }
   | { type: "error"; message: string };
 
-export function ContactForm() {
+type ContactFormProps = {
+  variant?: "original" | "default";
+};
+
+export function ContactForm({ variant = "original" }: ContactFormProps) {
   const [status, setStatus] = useState<FormStatus>({ type: "idle" });
   const [isSending, setIsSending] = useState(false);
+  const isOriginal = variant === "original";
 
   const {
     register,
@@ -101,14 +104,10 @@ export function ContactForm() {
   const onSubmit = handleSubmit(submitInquiry);
   const disabled = isSending || status.type === "success";
 
+  const formClass = isOriginal ? "amb-contact-form-zone" : "contact-form-default";
+
   return (
-    <form
-      onSubmit={onSubmit}
-      className="relative space-y-6"
-      noValidate
-      autoComplete="on"
-    >
-      {/* Honeypot — hidden from users, visible to bots */}
+    <form onSubmit={onSubmit} className={formClass} noValidate autoComplete="on">
       <div
         className="pointer-events-none absolute -left-[9999px] top-0 h-px w-px overflow-hidden opacity-0"
         aria-hidden
@@ -123,8 +122,9 @@ export function ContactForm() {
         />
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className={isOriginal ? "amb-form-grid-2" : "form-row-2"}>
         <Field
+          original={isOriginal}
           label="Vorname"
           required
           error={errors.firstName?.message}
@@ -136,12 +136,12 @@ export function ContactForm() {
             autoComplete="given-name"
             maxLength={60}
             disabled={disabled}
-            className={fieldClassName(Boolean(errors.firstName))}
             {...register("firstName")}
           />
         </Field>
 
         <Field
+          original={isOriginal}
           label="Nachname"
           required
           error={errors.lastName?.message}
@@ -153,14 +153,14 @@ export function ContactForm() {
             autoComplete="family-name"
             maxLength={60}
             disabled={disabled}
-            className={fieldClassName(Boolean(errors.lastName))}
             {...register("lastName")}
           />
         </Field>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className={isOriginal ? "amb-form-grid-2" : "form-row-2"}>
         <Field
+          original={isOriginal}
           label="E-Mail-Adresse"
           required
           error={errors.email?.message}
@@ -172,12 +172,12 @@ export function ContactForm() {
             autoComplete="email"
             maxLength={120}
             disabled={disabled}
-            className={fieldClassName(Boolean(errors.email))}
             {...register("email")}
           />
         </Field>
 
         <Field
+          original={isOriginal}
           label="Telefonnummer"
           optional
           error={errors.phone?.message}
@@ -189,13 +189,13 @@ export function ContactForm() {
             autoComplete="tel"
             maxLength={40}
             disabled={disabled}
-            className={fieldClassName(Boolean(errors.phone))}
             {...register("phone")}
           />
         </Field>
       </div>
 
       <Field
+        original={isOriginal}
         label="Gewünschte Leistung"
         required
         error={errors.service?.message}
@@ -204,7 +204,6 @@ export function ContactForm() {
         <select
           id="contact-service"
           disabled={disabled}
-          className={fieldClassName(Boolean(errors.service))}
           defaultValue=""
           {...register("service")}
         >
@@ -219,8 +218,9 @@ export function ContactForm() {
         </select>
       </Field>
 
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className={isOriginal ? "amb-form-grid-2" : "form-row-2"}>
         <Field
+          original={isOriginal}
           label="Projektart"
           required
           error={errors.projectType?.message}
@@ -229,7 +229,6 @@ export function ContactForm() {
           <select
             id="contact-project-type"
             disabled={disabled}
-            className={fieldClassName(Boolean(errors.projectType))}
             defaultValue=""
             {...register("projectType")}
           >
@@ -245,6 +244,7 @@ export function ContactForm() {
         </Field>
 
         <Field
+          original={isOriginal}
           label="Gewünschter Zeitraum"
           required
           error={errors.timeline?.message}
@@ -253,7 +253,6 @@ export function ContactForm() {
           <select
             id="contact-timeline"
             disabled={disabled}
-            className={fieldClassName(Boolean(errors.timeline))}
             defaultValue=""
             {...register("timeline")}
           >
@@ -270,24 +269,25 @@ export function ContactForm() {
       </div>
 
       <Field
+        original={isOriginal}
         label="Postleitzahl"
         optional
         error={errors.postalCode?.message}
         htmlFor="contact-postal-code"
       >
-          <input
-            id="contact-postal-code"
-            type="text"
-            inputMode="numeric"
-            autoComplete="postal-code"
-            maxLength={10}
-            disabled={disabled}
-            className={fieldClassName(Boolean(errors.postalCode))}
-            {...register("postalCode")}
-          />
+        <input
+          id="contact-postal-code"
+          type="text"
+          inputMode="numeric"
+          autoComplete="postal-code"
+          maxLength={10}
+          disabled={disabled}
+          {...register("postalCode")}
+        />
       </Field>
 
       <Field
+        original={isOriginal}
         label="Nachricht"
         required
         error={errors.message?.message}
@@ -298,83 +298,73 @@ export function ContactForm() {
           rows={6}
           maxLength={2000}
           disabled={disabled}
-          className={cn(
-            fieldClassName(Boolean(errors.message)),
-            "max-w-full resize-y",
-          )}
           placeholder="Raum, gewünschter Belag, Zeitraum oder besondere Anforderungen…"
           {...register("message")}
         />
       </Field>
 
-      <div>
-        <label className="flex items-start gap-3 text-sm leading-relaxed text-text-muted">
+      <div className="amb-form-field">
+        <label style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
           <input
             type="checkbox"
             disabled={disabled}
-            className="mt-1 h-4 w-4 rounded-sm border-dark/20 text-wood accent-wood"
             {...register("privacy")}
+            style={{ marginTop: 4 }}
           />
-          <span>
+          <span style={{ fontSize: 14, lineHeight: 1.6, color: isOriginal ? "#42484d" : undefined }}>
             Ich habe die{" "}
-            <Link
-              href="/datenschutz"
-              className="underline decoration-dark/20 underline-offset-2 transition-colors hover:text-dark hover:decoration-dark/40"
-            >
-              Datenschutzerklärung
-            </Link>{" "}
-            und das{" "}
-            <Link
-              href="/impressum"
-              className="underline decoration-dark/20 underline-offset-2 transition-colors hover:text-dark hover:decoration-dark/40"
-            >
-              Impressum
-            </Link>{" "}
-            zur Kenntnis genommen und stimme der Verarbeitung meiner Angaben zur
-            Bearbeitung der Anfrage zu.
+            <Link href="/privacy-policy">Datenschutzerklärung</Link> und das{" "}
+            <Link href="/impressum">Impressum</Link> zur Kenntnis genommen und stimme
+            der Verarbeitung meiner Angaben zur Bearbeitung der Anfrage zu.
           </span>
         </label>
         {errors.privacy?.message ? (
-          <p className="mt-2 text-sm text-red-700" role="alert">
+          <p className="amb-form-error" role="alert">
             {errors.privacy.message}
           </p>
         ) : null}
       </div>
 
       {status.type === "success" ? (
-        <div
-          className="border border-wood/30 bg-beige/25 px-4 py-3 text-sm leading-relaxed text-dark"
-          role="status"
-        >
+        <div className="amb-form-status" role="status">
           {status.message}
         </div>
       ) : null}
 
       {status.type === "error" ? (
-        <div
-          className="border border-red-300 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-800"
-          role="alert"
-        >
+        <div className="amb-form-status amb-form-error" role="alert">
           {status.message}
         </div>
       ) : null}
 
-      <Button type="submit" size="lg" disabled={disabled} withArrow>
+      <button
+        type="submit"
+        className="amb-form-submit"
+        disabled={disabled}
+      >
         {isSending ? "Anfrage wird gesendet…" : "Anfrage senden"}
-      </Button>
+      </button>
 
       {status.type === "success" ? (
         <button
           type="button"
-          className="text-sm text-text-muted underline underline-offset-2 transition-colors hover:text-dark"
+          style={{
+            marginTop: 12,
+            background: "none",
+            border: "none",
+            color: "#62686d",
+            textDecoration: "underline",
+            cursor: "pointer",
+            fontSize: 14,
+          }}
           onClick={() => setStatus({ type: "idle" })}
         >
           Weitere Anfrage senden
         </button>
       ) : (
-        <p className="text-xs leading-relaxed text-text-muted">
-          Pflichtfelder sind gekennzeichnet. Der Versand erfolgt erst, wenn
-          Resend und die Absenderadresse konfiguriert sind.
+        <p style={{ marginTop: 12, fontSize: 12, color: "#666d72", lineHeight: 1.6 }}>
+          Pflichtfelder sind gekennzeichnet. Der Versand erfolgt erst, wenn Resend
+          und die Absenderadresse konfiguriert sind.
         </p>
       )}
     </form>
@@ -388,6 +378,7 @@ function Field({
   children,
   required,
   optional,
+  original,
 }: {
   label: string;
   htmlFor: string;
@@ -395,39 +386,23 @@ function Field({
   children: ReactNode;
   required?: boolean;
   optional?: boolean;
+  original?: boolean;
 }) {
   return (
-    <div>
-      <label
-        htmlFor={htmlFor}
-        className="mb-2 block text-sm font-medium text-dark"
-      >
+    <div className={original ? "amb-form-field" : undefined}>
+      <label htmlFor={htmlFor}>
         {label}
         {required ? (
-          <span className="text-wood" aria-hidden>
-            {" "}
-            *
-          </span>
+          <span aria-hidden> *</span>
         ) : null}
-        {optional ? (
-          <span className="ml-1 text-xs font-normal text-text-muted">
-            (optional)
-          </span>
-        ) : null}
+        {optional ? <span> (optional)</span> : null}
       </label>
       {children}
       {error ? (
-        <p className="mt-2 text-sm text-red-700" role="alert">
+        <p className="amb-form-error" role="alert">
           {error}
         </p>
       ) : null}
     </div>
-  );
-}
-
-function fieldClassName(hasError: boolean) {
-  return cn(
-    "w-full border bg-background px-4 py-3.5 text-sm text-dark outline-none transition-colors placeholder:text-text-muted/55 focus:border-wood disabled:cursor-not-allowed disabled:opacity-60",
-    hasError ? "border-red-400" : "border-dark/12",
   );
 }

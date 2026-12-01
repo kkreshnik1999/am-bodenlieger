@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
 import { siteConfig } from "@/data/site";
 import { cn } from "@/lib/utils";
 
@@ -11,26 +8,13 @@ type LogoProps = {
 };
 
 export function Logo({ className, tone = "dark" }: LogoProps) {
-  const prefersReducedMotion = useReducedMotion();
-
   return (
     <Link
       href="/"
-      className={cn(
-        "group inline-flex items-baseline gap-2",
-        className,
-      )}
+      className={cn("group inline-flex items-baseline gap-2", className)}
       aria-label={`${siteConfig.name} – Startseite`}
     >
-      <motion.span
-        className={cn(
-          "inline-flex items-baseline gap-2",
-          prefersReducedMotion ? "" : "will-change-transform",
-        )}
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.04 }}
-      >
+      <span className="inline-flex items-baseline gap-2">
         <span
           className={cn(
             "font-display text-[1.35rem] tracking-[-0.02em] sm:text-[1.5rem]",
@@ -49,7 +33,7 @@ export function Logo({ className, tone = "dark" }: LogoProps) {
         >
           Bodenleger
         </span>
-      </motion.span>
+      </span>
     </Link>
   );
 }
