@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { media, mediaSrc } from "@/data/media";
+import { media, mediaRemote, mediaSrc } from "@/data/media";
 import { AmbImage } from "@/components/ui/AmbImage";
 import { siteConfig } from "@/data/site";
 
-const heroBg = `linear-gradient(90deg,rgba(5,6,7,.88) 0%,rgba(5,6,7,.66) 48%,rgba(5,6,7,.18) 100%),url('${media.interior.remote}') center/cover no-repeat`;
+const heroBg = `linear-gradient(90deg,rgba(5,6,7,.88) 0%,rgba(5,6,7,.66) 48%,rgba(5,6,7,.18) 100%),url('${media.interior.local}'),url('${media.interior.remote}') center/cover no-repeat`;
 
 export default function HomePage() {
   return (
@@ -150,7 +150,7 @@ export default function HomePage() {
               className="amb-img"
               loading="lazy"
               decoding="async"
-              src={mediaSrc("bathroom")}
+              src={mediaSrc("bathroom")} fallbackSrc={mediaRemote("bathroom")}
               alt={media.bathroom.alt}
             />
           </div>
@@ -165,7 +165,7 @@ export default function HomePage() {
               className="amb-img"
               loading="lazy"
               decoding="async"
-              src={mediaSrc("interior")}
+              src={mediaSrc("interior")} fallbackSrc={mediaRemote("interior")}
               alt={media.interior.alt}
             />
             <div>
@@ -274,7 +274,7 @@ export default function HomePage() {
               className="amb-img"
               loading="lazy"
               decoding="async"
-              src={mediaSrc("parkett")}
+              src={mediaSrc("parkett")} fallbackSrc={mediaRemote("parkett")}
               alt={media.parkett.alt}
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -282,7 +282,7 @@ export default function HomePage() {
               className="amb-img"
               loading="lazy"
               decoding="async"
-              src={mediaSrc("vinyl")}
+              src={mediaSrc("vinyl")} fallbackSrc={mediaRemote("vinyl")}
               alt={media.vinyl.alt}
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -290,7 +290,7 @@ export default function HomePage() {
               className="amb-img"
               loading="lazy"
               decoding="async"
-              src={mediaSrc("bathroom")}
+              src={mediaSrc("bathroom")} fallbackSrc={mediaRemote("bathroom")}
               alt="Modernes Bad mit Fliesen"
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -298,7 +298,7 @@ export default function HomePage() {
               className="amb-img"
               loading="lazy"
               decoding="async"
-              src={mediaSrc("kitchen")}
+              src={mediaSrc("kitchen")} fallbackSrc={mediaRemote("kitchen")}
               alt={media.kitchen.alt}
             />
           </div>

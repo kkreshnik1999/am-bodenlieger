@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { media, mediaSrc } from "@/data/media";
+import { media, mediaRemote, mediaSrc } from "@/data/media";
 import { AmbImage } from "@/components/ui/AmbImage";
 
 export default function ProjektePage() {
@@ -48,7 +48,7 @@ export default function ProjektePage() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <AmbImage
-                src={mediaSrc("parkett")}
+                src={mediaSrc("parkett")} fallbackSrc={mediaRemote("parkett")}
                 alt="Parkettboden in modernem Wohnraum"
                 style={{ width: "100%", height: 420, objectFit: "cover" }}
               />
@@ -104,7 +104,7 @@ export default function ProjektePage() {
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <AmbImage
-                src={mediaSrc("vinyl")}
+                src={mediaSrc("vinyl")} fallbackSrc={mediaRemote("vinyl")}
                 alt="Moderner Vinylboden in einem Wohnraum"
                 style={{ width: "100%", height: 420, objectFit: "cover" }}
               />
@@ -120,7 +120,7 @@ export default function ProjektePage() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <AmbImage
-                src={mediaSrc("bathroom")}
+                src={mediaSrc("bathroom")} fallbackSrc={mediaRemote("bathroom")}
                 alt="Modernes Badezimmer mit Fliesen"
                 style={{ width: "100%", height: 420, objectFit: "cover" }}
               />
@@ -175,7 +175,7 @@ export default function ProjektePage() {
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <AmbImage
-                src={mediaSrc("interior")}
+                src={mediaSrc("interior")} fallbackSrc={mediaRemote("interior")}
                 alt="Modernes Interieur mit hochwertigem Boden"
                 style={{ width: "100%", height: 420, objectFit: "cover" }}
               />
@@ -216,7 +216,7 @@ export default function ProjektePage() {
               <div className="amb-rp-card">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <AmbImage
-                  src={mediaSrc("badVorher")}
+                  src={mediaSrc("badVorher")} fallbackSrc={mediaRemote("badVorher")}
                   alt={media.badVorher.alt}
                 />
                 <span className="amb-rp-tag">Projektfoto</span>
@@ -224,7 +224,7 @@ export default function ProjektePage() {
               <div className="amb-rp-card">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <AmbImage
-                  src={mediaSrc("badNachher")}
+                  src={mediaSrc("badNachher")} fallbackSrc={mediaRemote("badNachher")}
                   alt={media.badNachher.alt}
                 />
                 <span className="amb-rp-tag">Projektfoto</span>
@@ -235,15 +235,15 @@ export default function ProjektePage() {
               <div className="amb-extra-grid">
                 <a href={mediaSrc("projektD10")}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <AmbImage src={mediaSrc("projektD10")} alt={media.projektD10.alt} />
+                  <AmbImage src={mediaSrc("projektD10")} fallbackSrc={mediaRemote("projektD10")} alt={media.projektD10.alt} />
                 </a>
                 <a href={mediaSrc("projektD11")}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <AmbImage src={mediaSrc("projektD11")} alt={media.projektD11.alt} />
+                  <AmbImage src={mediaSrc("projektD11")} fallbackSrc={mediaRemote("projektD11")} alt={media.projektD11.alt} />
                 </a>
                 <a href={mediaSrc("projektD12")}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <AmbImage src={mediaSrc("projektD12")} alt={media.projektD12.alt} />
+                  <AmbImage src={mediaSrc("projektD12")} fallbackSrc={mediaRemote("projektD12")} alt={media.projektD12.alt} />
                 </a>
               </div>
             </div>

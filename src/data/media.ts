@@ -1,9 +1,9 @@
-/** Original WP media URLs (production may 404) + local fallbacks for later wiring. */
+/** Original AM Bodenleger media — prefer local /public/images copies. */
 export const media = {
   logo: {
     remote:
       "https://am-bodenleger.com/wp-content/uploads/2026/09/AM-Bodenleger-Logo.png",
-    local: "/images/AM-Bodenleger-Logo.png",
+    local: "/images/logo.png",
     alt: "AM Bodenleger Logo",
   },
   interior: {
@@ -68,12 +68,11 @@ export const media = {
   },
 } as const;
 
-/**
- * Prefer local assets when present in /public.
- * Logo uses the local SVG mark; other keys keep original remote URLs
- * (currently 404 on host) until binaries are restored under /public/images.
- */
+/** Prefer local public assets; fall back to original remote WP URLs. */
 export function mediaSrc(key: keyof typeof media): string {
-  if (key === "logo") return media.logo.local;
+  return media[key].local;
+}
+
+export function mediaRemote(key: keyof typeof media): string {
   return media[key].remote;
 }

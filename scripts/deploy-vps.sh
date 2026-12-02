@@ -35,6 +35,48 @@ fi
 echo "==> Cleaning previous install/build artifacts"
 rm -rf node_modules .next
 
+# Restore original WP media into public/images when leftover uploads exist on the VPS.
+echo "==> Looking for original WordPress uploads"
+mkdir -p public/images
+UPLOAD_CANDIDATES=(
+  "/var/www/am-bodenleger/wp-content/uploads/2026/09"
+  "/www/wwwroot/am-bodenleger.com/wp-content/uploads/2026/09"
+  "/www/wwwroot/am-bodenleger/wp-content/uploads/2026/09"
+  "/var/www/html/wp-content/uploads/2026/09"
+  "/home/*/web/*/public_html/wp-content/uploads/2026/09"
+)
+for pattern in "${UPLOAD_CANDIDATES[@]}"; do
+  for dir in $pattern; do
+    if [ -d "$dir" ]; then
+      echo "    Found uploads: $dir"
+      cp -n "$dir"/* public/images/ 2>/dev/null || true
+    fi
+  done
+done
+
+# Map common original filenames into stable local paths used by the app.
+copy_named() {
+  local src_glob="$1"
+  local dest="$2"
+  local match
+  match="$(ls public/images/$src_glob 2>/dev/null | head -n 1 || true)"
+  if [ -n "$match" ] && [ -f "$match" ]; then
+    cp -f "$match" "public/images/$dest"
+    echo "    Mapped $(basename "$match") -> $dest"
+  fi
+}
+copy_named "AM-Bodenleger-Logo.png" "logo.png"
+copy_named "*Interior*" "interior.jpg"
+copy_named "*Parkett*" "parkett.jpg"
+copy_named "*Vinyl.jpg" "vinyl.jpg"
+copy_named "Modernes-Badezimmer*" "Modernes-Badezimmer-mit-Fliesen.jpg"
+copy_named "Moderne-Kuche*" "Moderne-Kuche-mit-Fliesen-Backsplash-scaled.jpg"
+copy_named "*Vorher*" "Badsanierung-Dusseldorf-vorher.jpg"
+copy_named "*Nachher*" "Badsanierung-Dusseldorf-nachher.jpg"
+copy_named "*Projekt-d10*" "AM-Bodenleger-Projekt-d10.jpg"
+copy_named "*Projekt-d11*" "AM-Bodenleger-Projekt-d11.jpg"
+copy_named "*Projekt-d12*" "AM-Bodenleger-Projekt-d12.jpg"
+
 echo "==> Installing dependencies"
 npm ci
 

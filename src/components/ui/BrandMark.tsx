@@ -1,16 +1,17 @@
-import { media, mediaSrc } from "@/data/media";
+import { AmbImage } from "@/components/ui/AmbImage";
+import { media, mediaRemote, mediaSrc } from "@/data/media";
 
 type BrandMarkProps = {
   size?: number;
 };
 
-/** Original logo mark (local SVG while WP PNG is unavailable). */
+/** Original logo — local PNG first, then remote WP URL, then dark AM mark via AmbImage. */
 export function BrandMark({ size = 86 }: BrandMarkProps) {
   return (
     <span className="amb-logo-mark">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <AmbImage
         src={mediaSrc("logo")}
+        fallbackSrc={mediaRemote("logo")}
         alt={media.logo.alt}
         width={size}
         height={size}

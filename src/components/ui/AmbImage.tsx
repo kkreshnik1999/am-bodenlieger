@@ -4,6 +4,7 @@ import { useState } from "react";
 
 type AmbImageProps = {
   src: string;
+  fallbackSrc?: string;
   alt: string;
   className?: string;
   style?: React.CSSProperties;
@@ -14,11 +15,11 @@ type AmbImageProps = {
 };
 
 /**
- * Renders original remote/local images with a dark placeholder if the asset 404s
- * (WP uploads are currently missing on the live host).
+ * Tries local/public src first, then optional remote fallback, then dark placeholder.
  */
 export function AmbImage({
   src,
+  fallbackSrc,
   alt,
   className,
   style,
@@ -27,6 +28,7 @@ export function AmbImage({
   loading = "lazy",
   decoding = "async",
 }: AmbImageProps) {
+  const [current, setCurrent] = useState(src);
   const [failed, setFailed] = useState(false);
 
   if (failed) {
@@ -40,8 +42,7 @@ export function AmbImage({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background:
-            "linear-gradient(145deg,#2a2d30,#17191c)",
+          background: "linear-gradient(145deg,#2a2d30,#17191c)",
           color: "#8e9499",
           fontSize: 13,
           letterSpacing: "0.08em",
@@ -59,7 +60,7 @@ export function AmbImage({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
+      src={current}
       alt={alt}
       className={className}
       style={style}
@@ -67,7 +68,13 @@ export function AmbImage({
       height={height}
       loading={loading}
       decoding={decoding}
-      onError={() => setFailed(true)}
+      onError={() => {
+        if (fallbackSrc && current !== fallbackSrc) {
+          setCurrent(fallbackSrc);
+          return;
+        }
+        setFailed(true);
+      }}
     />
   );
 }
