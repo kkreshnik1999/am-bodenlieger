@@ -3,7 +3,7 @@ export const media = {
   logo: {
     remote:
       "https://am-bodenleger.com/wp-content/uploads/2026/09/AM-Bodenleger-Logo.png",
-    local: "/images/logo.svg",
+    local: "/images/AM-Bodenleger-Logo.png",
     alt: "AM Bodenleger Logo",
   },
   interior: {

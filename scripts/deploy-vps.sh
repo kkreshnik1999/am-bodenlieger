@@ -26,6 +26,15 @@ if ! command -v pm2 >/dev/null 2>&1; then
   exit 1
 fi
 
+# Previous deploys may have left root-owned node_modules/.next (npm EACCES).
+if command -v sudo >/dev/null 2>&1; then
+  echo "==> Ensuring writable ownership for $(whoami)"
+  sudo chown -R "$(whoami):$(whoami)" "$ROOT_DIR" || true
+fi
+
+echo "==> Cleaning previous install/build artifacts"
+rm -rf node_modules .next
+
 echo "==> Installing dependencies"
 npm ci
 
