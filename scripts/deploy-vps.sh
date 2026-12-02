@@ -27,13 +27,14 @@ if ! command -v pm2 >/dev/null 2>&1; then
 fi
 
 # Previous deploys may have left root-owned node_modules/.next (npm EACCES).
-if command -v sudo >/dev/null 2>&1; then
-  echo "==> Ensuring writable ownership for $(whoami)"
-  sudo chown -R "$(whoami):$(whoami)" "$ROOT_DIR" || true
-fi
-
+# Prefer sudo rm/chown because passwordless sudo is available for cleanup on this VPS.
 echo "==> Cleaning previous install/build artifacts"
-rm -rf node_modules .next
+if command -v sudo >/dev/null 2>&1; then
+  sudo rm -rf node_modules .next
+  sudo chown -R "$(whoami):$(whoami)" "$ROOT_DIR" || true
+else
+  rm -rf node_modules .next
+fi
 
 # Restore original WP media into public/images when leftover uploads exist on the VPS.
 echo "==> Looking for original WordPress uploads"
