@@ -127,6 +127,9 @@ if [ "$FOREIGN_PORT" -eq 1 ]; then
   # Build into a staging dir; handoff script promotes it after killing root PM2.
   echo "==> Building into .next-staging (live .next is root-owned)"
   rm -rf .next-staging
+  # Drop stale generated types from the previous app shape so tsc does not
+  # validate deleted routes (about/booking/...) against the old .next tree.
+  rm -rf .next/types .next/dev 2>/dev/null || true
   NEXT_DIST_DIR=.next-staging npm run build
   if [ ! -f .next-staging/BUILD_ID ]; then
     echo "ERROR: staging build missing (.next-staging/BUILD_ID)."
