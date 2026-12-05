@@ -5,7 +5,7 @@ export const aboutContent = {
     eyebrow: "ÜBER AM-BODENLEGER",
     title: "Leidenschaft für Böden. Anspruch an Qualität.",
     description:
-      "Bei AM-Bodenleger stehen sorgfältige Arbeit, hochwertige Materialien und ein Auge fürs Detail im Mittelpunkt.",
+      "Bei AM-Bodenleger in Düsseldorf stehen sorgfältige Arbeit, hochwertige Materialien und ein Auge fürs Detail im Mittelpunkt – für Böden und Fliesen mit Anspruch.",
   },
   philosophy: {
     eyebrow: "Unsere Philosophie",

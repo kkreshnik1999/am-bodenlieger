@@ -68,8 +68,30 @@ export const services: ServiceItem[] = [
     },
   },
   {
-    id: "renovierung",
+    id: "fliesen",
     number: "04",
+    title: "Fliesenarbeiten",
+    summary:
+      "Wand- und Bodenfliesen für Bad, Küche und Wohnräume – mit klaren Fugenbildern und sauberer Ausführung.",
+    description:
+      "Fliesenarbeiten für Bad, Küche und Wohnräume: großformatige Fliesen, präzise Fugenbilder und eine saubere, langlebige Verlegung.",
+    benefits: [
+      "Beratung zu Format, Optik und geeignetem Untergrund",
+      "Präzise Verlegung mit ruhigem Fugenbild",
+      "Saubere Anschlüsse an Wände, Duschen und Einbauten",
+      "Geeignet für Neubau, Renovierung und Badsanierung",
+    ],
+    href: "/leistungen#fliesen",
+    image: {
+      src: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1800&q=80",
+      alt: "Modernes Badezimmer mit großformatigen Fliesen",
+      width: 1800,
+      height: 1350,
+    },
+  },
+  {
+    id: "renovierung",
+    number: "05",
     title: "Bodenrenovierung",
     summary:
       "Aufarbeitung und Erneuerung bestehender Böden mit Fokus auf Werterhalt und saubere Details.",
@@ -91,7 +113,7 @@ export const services: ServiceItem[] = [
   },
   {
     id: "sockelleisten",
-    number: "05",
+    number: "06",
     title: "Sockelleisten",
     summary:
       "Passgenaue Sockelleisten als ruhiger Abschluss – abgestimmt auf Belag, Farbe und Raumkante.",
@@ -113,7 +135,7 @@ export const services: ServiceItem[] = [
   },
   {
     id: "untergrund",
-    number: "06",
+    number: "07",
     title: "Untergrundvorbereitung",
     summary:
       "Sorgfältige Prüfung und Vorbereitung des Untergrunds als Grundlage für langlebige Ergebnisse.",

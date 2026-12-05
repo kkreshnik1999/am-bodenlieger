@@ -11,7 +11,7 @@ export const easeOutSoft: Transition = {
 };
 
 export const fadeUpVariants: Variants = {
-  hidden: { opacity: 1, y: 20 },
+  hidden: { opacity: 0, y: 28 },
   visible: {
     opacity: 1,
     y: 0,
@@ -20,10 +20,10 @@ export const fadeUpVariants: Variants = {
 };
 
 export const fadeInVariants: Variants = {
-  hidden: { opacity: 1 },
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
   },
 };
 
@@ -38,13 +38,12 @@ export const staggerContainerVariants: Variants = {
 };
 
 export const heroTextVariants: Variants = {
-  // Avoid opacity: 0 so first paint never looks blank if motion stalls.
-  hidden: { opacity: 1, y: 18 },
+  hidden: { opacity: 0, y: 32 },
   visible: (delay = 0) => ({
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.7,
+      duration: 0.85,
       delay,
       ease: [0.22, 1, 0.36, 1],
     },
@@ -80,18 +79,17 @@ export const maskRevealVariants: Variants = {
 };
 
 export const pageTransitionVariants: Variants = {
-  // Keep opacity at 1 so a stalled animation can never blank the first paint.
-  initial: { opacity: 1, y: 10 },
+  initial: { opacity: 0, y: 12 },
   animate: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.35,
+      duration: 0.45,
       ease: [0.22, 1, 0.36, 1],
     },
   },
   exit: {
-    opacity: 1,
-    transition: { duration: 0.15 },
+    opacity: 0,
+    transition: { duration: 0.2 },
   },
 };

@@ -1,7 +1,5 @@
 import type { NextConfig } from "next";
 
-const isDev = process.env.NODE_ENV === "development";
-
 const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "on" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -11,26 +9,22 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
-  ...(isDev
-    ? []
-    : [
-        {
-          key: "Content-Security-Policy",
-          value: [
-            "default-src 'self'",
-            "script-src 'self' 'unsafe-inline'",
-            "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: blob: https://am-bodenleger.com https://images.unsplash.com",
-            "font-src 'self' data:",
-            "connect-src 'self'",
-            "frame-src https://www.google.com",
-            "object-src 'none'",
-            "base-uri 'self'",
-            "form-action 'self'",
-            "frame-ancestors 'none'",
-          ].join("; "),
-        },
-      ]),
+  // HSTS / upgrade-insecure-requests belong on Nginx after SSL is live.
+  {
+    key: "Content-Security-Policy",
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https://images.unsplash.com",
+      "font-src 'self' data:",
+      "connect-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ].join("; "),
+  },
 ];
 
 const nextConfig: NextConfig = {
@@ -43,16 +37,25 @@ const nextConfig: NextConfig = {
   compress: true,
   images: {
     formats: ["image/avif", "image/webp"],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "am-bodenleger.com",
-      },
       {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
     ],
+  },
+  async redirects() {
+    return [
+      { source: "/about", destination: "/ueber-uns", permanent: true },
+      { source: "/contact", destination: "/kontakt", permanent: true },
+      { source: "/services", destination: "/leistungen", permanent: true },
+      { source: "/booking", destination: "/kontakt", permanent: true },
+      { source: "/privacy-policy", destination: "/datenschutz", permanent: true },
+      { source: "/service-area", destination: "/ueber-uns", permanent: true },
+    ];
   },
   async headers() {
     return [
@@ -70,7 +73,12 @@ const nextConfig: NextConfig = {
     ];
   },
   turbopack: {
-    root: __dirname,
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
   },
 };
 

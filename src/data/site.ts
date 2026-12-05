@@ -1,18 +1,22 @@
 import type { SiteConfig } from "@/types";
 import { footerNavigation, legalLinks, mainNavigation } from "./navigation";
-import { media } from "./media";
 
+/** Optional social profiles shown in the footer when set. */
 export const siteSocial = {
   tiktok: "https://www.tiktok.com/@almedinmurseli1",
 } as const;
 
+/**
+ * Central site + local SEO configuration.
+ * Business contact details from the live AM Bodenleger profile.
+ */
 export const siteConfig: SiteConfig = {
-  name: "AM Bodenleger",
-  shortName: "AM Bodenleger",
+  name: "AM-Bodenleger",
+  shortName: "AM. BODENLEGER",
   legalName: "AM Bodenleger",
-  tagline: "Böden & Fliesen, die Räume verändern.",
+  tagline: "Der richtige Boden. Der perfekte Eindruck.",
   description:
-    "Professionelle Boden- und Fliesenarbeiten in Düsseldorf und Umgebung – mit sauberer Ausführung, klarer Kommunikation und einem Blick für Details.",
+    "AM-Bodenleger – professionelle Boden- und Fliesenarbeiten in Düsseldorf und Umgebung. Parkett, Laminat, Vinyl und Fliesen mit präzisem Handwerk und klarer Beratung.",
   locale: "de_DE",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://am-bodenleger.com",
   contact: {
@@ -43,14 +47,16 @@ export const siteConfig: SiteConfig = {
   keywords: [
     "Bodenleger Düsseldorf",
     "Fliesenarbeiten Düsseldorf",
+    "Bodenverlegung",
     "Parkett verlegen",
-    "Vinylboden",
-    "Badsanierung",
-    "AM Bodenleger",
+    "Laminat verlegen",
+    "Vinylboden verlegen",
+    "Bodenrenovierung",
+    "AM-Bodenleger",
   ],
   ogImage: {
-    src: media.interior.remote,
-    alt: media.interior.alt,
+    src: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80",
+    alt: "Warmes Wohnzimmer mit hochwertigem Holzboden – AM-Bodenleger",
     width: 1200,
     height: 630,
   },

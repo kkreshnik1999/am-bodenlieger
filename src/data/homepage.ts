@@ -4,7 +4,7 @@ export const homepageContent = {
     titleLine1: "Der richtige Boden.",
     titleLine2: "Der perfekte Eindruck.",
     description:
-      "Professionelle Bodenverlegung mit hochwertigen Materialien, präzisem Handwerk und zeitlosem Design – für Böden, die begeistern.",
+      "Professionelle Boden- und Fliesenarbeiten in Düsseldorf und Umgebung – mit hochwertigen Materialien, präzisem Handwerk und zeitlosem Design.",
     primaryCta: {
       label: "Unsere Leistungen entdecken",
       href: "/leistungen",

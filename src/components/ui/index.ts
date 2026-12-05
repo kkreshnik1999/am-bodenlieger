@@ -9,3 +9,4 @@ export { ContactDetails } from "./ContactDetails";
 export { Logo } from "./Logo";
 export { RevealImage } from "./RevealImage";
 export { PageTransition } from "./PageTransition";
+export { PageEntrance } from "./PageEntrance";
