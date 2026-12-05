@@ -11,32 +11,73 @@ if [ ! -f .env ] && [ ! -f .env.production ]; then
   exit 1
 fi
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "Node.js is not installed on the server."
-  exit 1
+for cmd in node npm pm2; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "${cmd} is not installed on the server."
+    exit 1
+  fi
+done
+
+port_in_use() {
+  ss -ltn 2>/dev/null | grep -q ':3000 ' || \
+    netstat -ltn 2>/dev/null | grep -q ':3000 '
+}
+
+we_own_pm2_app() {
+  pm2 describe am-bodenleger >/dev/null 2>&1
+}
+
+# Never use interactive sudo — Actions has no TTY / no passwordless sudo.
+FOREIGN_PORT=0
+if port_in_use && ! we_own_pm2_app; then
+  FOREIGN_PORT=1
+  echo "WARN: :3000 is held by another process (often root PM2)."
+  echo "      Building in place; will not wipe .next or fight for the port."
+  echo "      Run once as root to hand off: bash ${ROOT_DIR}/scripts/handoff-pm2-to-deploy.sh"
 fi
 
-if ! command -v npm >/dev/null 2>&1; then
-  echo "npm is not installed on the server."
-  exit 1
-fi
+if [ "$FOREIGN_PORT" -eq 0 ]; then
+  echo "==> Stopping deploy-user PM2 app (if any)"
+  pm2 stop am-bodenleger >/dev/null 2>&1 || true
 
-if ! command -v pm2 >/dev/null 2>&1; then
-  echo "PM2 is not installed on the server. Install with: npm i -g pm2"
-  exit 1
-fi
-
-# Previous deploys may have left root-owned node_modules/.next (npm EACCES).
-# Prefer sudo rm/chown because passwordless sudo is available for cleanup on this VPS.
-echo "==> Cleaning previous install/build artifacts"
-if command -v sudo >/dev/null 2>&1; then
-  sudo rm -rf node_modules .next
-  sudo chown -R "$(whoami):$(whoami)" "$ROOT_DIR" || true
+  echo "==> Cleaning previous install/build artifacts"
+  RM_ERR="$(mktemp)"
+  if ! rm -rf node_modules .next 2>"$RM_ERR"; then
+    if grep -q "Permission denied" "$RM_ERR" 2>/dev/null || [ -e node_modules ] || [ -e .next ]; then
+      echo "WARN: root-owned artifacts detected — recreating app directory."
+      PARENT="$(dirname "$ROOT_DIR")"
+      BASE="$(basename "$ROOT_DIR")"
+      TS="$(date +%Y%m%d%H%M%S)"
+      BROKEN="${PARENT}/${BASE}.broken-${TS}"
+      ENV_BACKUP="$(mktemp)"
+      if [ ! -f .env ]; then
+        echo "ERROR: cannot recover without .env"
+        rm -f "$RM_ERR" "$ENV_BACKUP"
+        exit 1
+      fi
+      cp -a .env "$ENV_BACKUP"
+      cd "$PARENT"
+      mv "$BASE" "$BROKEN"
+      mkdir "$BASE"
+      cd "$BASE"
+      git clone https://github.com/kkreshnik1999/am-bodenlieger.git .
+      cp -a "$ENV_BACKUP" .env
+      rm -f "$ENV_BACKUP"
+      ROOT_DIR="$(pwd)"
+      echo "    Moved broken tree to ${BROKEN}"
+      echo "    Remove later as root: sudo rm -rf ${BROKEN}"
+    else
+      cat "$RM_ERR" >&2 || true
+      rm -f "$RM_ERR"
+      exit 1
+    fi
+  fi
+  rm -f "$RM_ERR"
 else
-  rm -rf node_modules .next
+  echo "==> Removing node_modules only (keep .next while foreign process serves)"
+  rm -rf node_modules || true
 fi
 
-# Restore original WP media into public/images when leftover uploads exist on the VPS.
 echo "==> Looking for original WordPress uploads"
 mkdir -p public/images
 UPLOAD_CANDIDATES=(
@@ -44,18 +85,14 @@ UPLOAD_CANDIDATES=(
   "/www/wwwroot/am-bodenleger.com/wp-content/uploads/2026/09"
   "/www/wwwroot/am-bodenleger/wp-content/uploads/2026/09"
   "/var/www/html/wp-content/uploads/2026/09"
-  "/home/*/web/*/public_html/wp-content/uploads/2026/09"
 )
-for pattern in "${UPLOAD_CANDIDATES[@]}"; do
-  for dir in $pattern; do
-    if [ -d "$dir" ]; then
-      echo "    Found uploads: $dir"
-      cp -n "$dir"/* public/images/ 2>/dev/null || true
-    fi
-  done
+for dir in "${UPLOAD_CANDIDATES[@]}"; do
+  if [ -d "$dir" ]; then
+    echo "    Found uploads: $dir"
+    cp -n "$dir"/* public/images/ 2>/dev/null || true
+  fi
 done
 
-# Map common original filenames into stable local paths used by the app.
 copy_named() {
   local src_glob="$1"
   local dest="$2"
@@ -84,14 +121,39 @@ npm ci
 echo "==> Building Next.js app"
 npm run build
 
-echo "==> Restarting PM2 process"
-if pm2 describe am-bodenleger >/dev/null 2>&1; then
-  pm2 reload ecosystem.config.cjs --update-env
-else
-  pm2 start ecosystem.config.cjs
+if [ ! -f .next/BUILD_ID ]; then
+  echo "ERROR: production build missing (.next/BUILD_ID)."
+  exit 1
+fi
+
+if [ "$FOREIGN_PORT" -eq 1 ]; then
+  echo "==> Skipping PM2 restart (foreign process owns :3000)"
+  if curl -sf --max-time 5 http://127.0.0.1:3000 >/dev/null; then
+    echo "    Health check OK — site still served by existing process."
+    echo "    New build is on disk; reload requires root handoff:"
+    echo "      sudo bash ${ROOT_DIR}/scripts/handoff-pm2-to-deploy.sh"
+    exit 0
+  fi
+  echo "ERROR: :3000 not healthy after build."
+  exit 1
+fi
+
+echo "==> Restarting PM2 process as $(whoami)"
+pm2 delete am-bodenleger >/dev/null 2>&1 || true
+if command -v fuser >/dev/null 2>&1; then
+  fuser -k 3000/tcp >/dev/null 2>&1 || true
+fi
+pm2 start ecosystem.config.cjs
+sleep 2
+
+if ! curl -sf --max-time 5 http://127.0.0.1:3000 >/dev/null; then
+  echo "ERROR: app not responding on :3000 after pm2 start."
+  echo "If root PM2 holds the port, run: sudo bash ${ROOT_DIR}/scripts/handoff-pm2-to-deploy.sh"
+  pm2 logs am-bodenleger --err --lines 30 --nostream || true
+  exit 1
 fi
 
 pm2 save
-
 echo "==> Deployment finished"
 pm2 status am-bodenleger || true
+curl -sI --max-time 5 http://127.0.0.1:3000 | head -5 || true
