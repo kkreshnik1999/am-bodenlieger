@@ -99,6 +99,10 @@ copy_named() {
   local match
   match="$(ls public/images/$src_glob 2>/dev/null | head -n 1 || true)"
   if [ -n "$match" ] && [ -f "$match" ]; then
+    if [ "$(basename "$match")" = "$dest" ] || [ "$match" -ef "public/images/$dest" ]; then
+      echo "    Already mapped $(basename "$match")"
+      return 0
+    fi
     cp -f "$match" "public/images/$dest"
     echo "    Mapped $(basename "$match") -> $dest"
   fi
