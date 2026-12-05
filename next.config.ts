@@ -20,7 +20,7 @@ const securityHeaders = [
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline'",
             "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: blob: https://am-bodenleger.com",
+            "img-src 'self' data: blob: https://am-bodenleger.com https://images.unsplash.com",
             "font-src 'self' data:",
             "connect-src 'self'",
             "frame-src https://www.google.com",
@@ -47,6 +47,10 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "am-bodenleger.com",
+      },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
       },
     ],
   },

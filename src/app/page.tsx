@@ -3,7 +3,10 @@ import { media, mediaRemote, mediaSrc } from "@/data/media";
 import { AmbImage } from "@/components/ui/AmbImage";
 import { siteConfig } from "@/data/site";
 
-const heroBg = `linear-gradient(90deg,rgba(5,6,7,.88) 0%,rgba(5,6,7,.66) 48%,rgba(5,6,7,.18) 100%),url('${media.interior.local}'),url('${media.interior.remote}') center/cover no-repeat`;
+const heroBg = [
+  "linear-gradient(90deg,rgba(5,6,7,.88) 0%,rgba(5,6,7,.66) 48%,rgba(5,6,7,.18) 100%)",
+  `url('${media.interior.local}') center/cover no-repeat`,
+].join(",");
 
 export default function HomePage() {
   return (
