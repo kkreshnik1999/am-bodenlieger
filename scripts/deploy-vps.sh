@@ -74,7 +74,7 @@ if [ "$FOREIGN_PORT" -eq 0 ]; then
   fi
   rm -f "$RM_ERR"
 else
-  echo "==> Removing node_modules only (keep .next while foreign process serves)"
+  echo "==> Removing node_modules only (keep live .next while foreign process serves)"
   rm -rf node_modules || true
 fi
 
@@ -118,23 +118,32 @@ copy_named "*Projekt-d12*" "AM-Bodenleger-Projekt-d12.jpg"
 echo "==> Installing dependencies"
 npm ci
 
+if [ "$FOREIGN_PORT" -eq 1 ]; then
+  # Root next-server writes cache into .next as root — deploy cannot overwrite it.
+  # Build into a staging dir; handoff script promotes it after killing root PM2.
+  echo "==> Building into .next-staging (live .next is root-owned)"
+  rm -rf .next-staging
+  NEXT_DIST_DIR=.next-staging npm run build
+  if [ ! -f .next-staging/BUILD_ID ]; then
+    echo "ERROR: staging build missing (.next-staging/BUILD_ID)."
+    exit 1
+  fi
+  echo "==> Skipping PM2 restart (foreign process owns :3000)"
+  if curl -sf --max-time 5 http://127.0.0.1:3000 >/dev/null; then
+    echo "    Health check OK — site still served by existing process."
+    echo "    Staging build ready. Promote + hand off with:"
+    echo "      sudo bash ${ROOT_DIR}/scripts/handoff-pm2-to-deploy.sh"
+    exit 0
+  fi
+  echo "ERROR: :3000 not healthy after staging build."
+  exit 1
+fi
+
 echo "==> Building Next.js app"
 npm run build
 
 if [ ! -f .next/BUILD_ID ]; then
   echo "ERROR: production build missing (.next/BUILD_ID)."
-  exit 1
-fi
-
-if [ "$FOREIGN_PORT" -eq 1 ]; then
-  echo "==> Skipping PM2 restart (foreign process owns :3000)"
-  if curl -sf --max-time 5 http://127.0.0.1:3000 >/dev/null; then
-    echo "    Health check OK — site still served by existing process."
-    echo "    New build is on disk; reload requires root handoff:"
-    echo "      sudo bash ${ROOT_DIR}/scripts/handoff-pm2-to-deploy.sh"
-    exit 0
-  fi
-  echo "ERROR: :3000 not healthy after build."
   exit 1
 fi
 

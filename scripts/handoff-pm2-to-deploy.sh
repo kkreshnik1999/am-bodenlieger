@@ -27,6 +27,13 @@ chown -R "${DEPLOY_USER}:www-data" "${APP_DIR}"
 # Leave any *.broken-* trees for manual cleanup:
 #   rm -rf /var/www/am-bodenleger.broken-*
 
+if [ -f "${APP_DIR}/.next-staging/BUILD_ID" ]; then
+  echo "==> Promoting .next-staging -> .next"
+  rm -rf "${APP_DIR}/.next"
+  mv "${APP_DIR}/.next-staging" "${APP_DIR}/.next"
+  chown -R "${DEPLOY_USER}:www-data" "${APP_DIR}/.next"
+fi
+
 echo "==> Starting app as ${DEPLOY_USER}"
 su - "${DEPLOY_USER}" -c "cd ${APP_DIR} && pm2 delete am-bodenleger >/dev/null 2>&1 || true; pm2 start ecosystem.config.cjs && pm2 save"
 
